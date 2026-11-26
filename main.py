@@ -10,7 +10,8 @@ whitespace. The line is fixed, so every run writes byte-identical
 output: no randomness, no clock, no network, pure stdlib.
 
 How it works: ENTRY_LINE holds the line. validate() checks it
-against the gate. destination() picks the output directory from
+against the gate — one single line, 1 to 240 characters, not
+blank. destination() picks the output directory from
 MAKEFUN_OUTPUT_DIR (default "/output"). write_line() writes the
 line and reads it back to prove the file on disk is exactly the
 line that was validated.
@@ -34,6 +35,8 @@ def validate(line):
     """Check the line against the gate: 1-240 chars, not blank."""
     if not line.strip():
         raise ValueError("line must not be only whitespace")
+    if "\n" in line or "\r" in line:
+        raise ValueError("line must be a single line, no line breaks")
     if len(line) > LIMIT:
         raise ValueError("line is %d chars, over the %d limit" % (len(line), LIMIT))
     line.encode("utf-8")
